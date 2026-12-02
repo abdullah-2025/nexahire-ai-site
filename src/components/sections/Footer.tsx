@@ -9,7 +9,7 @@ const columns = [
     links: [
       { href: '/#interviews', label: 'Mock interviews' },
       { href: '/#jobs', label: 'Jobs' },
-      { href: '/#toolkit', label: 'Toolkit' },
+      // { href: '/#toolkit', label: 'Toolkit' }, // hidden with the Toolkit section
       { href: '/#pricing', label: 'Pricing' },
     ],
   },
