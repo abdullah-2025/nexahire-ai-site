@@ -3,7 +3,8 @@ import SiteSections from '@/components/SiteSections'
 import ProofStrip from '@/components/sections/ProofStrip'
 import Interviews from '@/components/sections/Interviews'
 import Jobs from '@/components/sections/Jobs'
-import Toolkit from '@/components/sections/Toolkit'
+// Toolkit is hidden for now; restore the import and <Toolkit /> below to bring it back.
+// import Toolkit from '@/components/sections/Toolkit'
 import HowItWorks from '@/components/sections/HowItWorks'
 import Pricing from '@/components/sections/Pricing'
 import Faq from '@/components/sections/Faq'
@@ -23,7 +24,7 @@ export default function Home() {
           <ProofStrip />
           <Interviews />
           <Jobs />
-          <Toolkit />
+          {/* <Toolkit /> */}
           <HowItWorks />
           <Pricing />
           <Faq />

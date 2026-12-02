@@ -103,7 +103,7 @@ function proof(): Cleanup {
     .from(items, { '--rule': 0, duration: 1.2, ease: 'power3.inOut', stagger: 0.08 }, 0.1)
 }
 
-function interviews(pointerFine: boolean): Cleanup {
+function interviews(): Cleanup {
   const section = one('#interviews')
   if (!section) return
   const steps = all('.steps li', section)
@@ -122,77 +122,55 @@ function interviews(pointerFine: boolean): Cleanup {
   if (cta) gsap.from(cta, { opacity: 0, y: 14, duration: 0.9, ease: EASE, scrollTrigger: onEnter(cta, 'top 94%') })
 
   // The sample report assembles itself the way a real one arrives after a session.
+  // Only opacity and 2D transforms move, so every frame stays on the compositor:
+  // no 3D tilt, no blur, no per-pointer layout reads. Inline styles are cleared
+  // when each piece lands, so the settled card is plain static markup.
   const report = one('.report', section)
   if (!report) return
   const ring = one<SVGCircleElement>('.score-ring__value', report)
   const score = one('.score-ring__label strong', report)
   const finalScore = Number(score?.textContent ?? 0)
+  const settle = 'transform,opacity'
 
-  const build = gsap.timeline({ scrollTrigger: onEnter(report, 'top 80%') })
-  build.from(report, {
-    y: 80,
-    rotationX: 14,
-    opacity: 0,
-    transformPerspective: 1400,
-    transformOrigin: '50% 100%',
-    duration: 1.3,
-    ease: EASE,
+  const build = gsap.timeline({
+    defaults: { ease: 'power3.out' },
+    scrollTrigger: onEnter(report, 'top 85%'),
   })
+  build
+    .from(report, { opacity: 0, y: 24, duration: 0.8, clearProps: settle })
+    .from(
+      all('.report__head, .report__summary p, .comp-list li, .report__cols > div, .report__transcript', report),
+      { opacity: 0, y: 10, duration: 0.6, stagger: 0.06, clearProps: settle },
+      0.12,
+    )
+    .from(all('.comp-bar i', report), { scaleX: 0, duration: 0.9, ease: 'power2.out', stagger: 0.08 }, 0.4)
+
   if (ring) {
     const circumference = Number(ring.getAttribute('stroke-dasharray'))
-    build.from(ring, { strokeDashoffset: circumference, duration: 1.6, ease: 'power3.out' }, 0.35)
+    build.from(ring, { strokeDashoffset: circumference, duration: 1.1, ease: 'power2.out' }, 0.2)
   }
   if (score) {
     const counter = { value: 0 }
+    let shown = 0
     score.textContent = '0'
     build.to(
       counter,
       {
         value: finalScore,
-        duration: 1.6,
-        ease: 'power3.out',
+        duration: 1.1,
+        ease: 'power2.out',
         onUpdate: () => {
-          score.textContent = String(Math.round(counter.value))
+          // Write only when the digit changes, not on every frame.
+          const next = Math.round(counter.value)
+          if (next !== shown) score.textContent = String((shown = next))
         },
       },
-      0.35,
+      0.2,
     )
   }
-  build
-    .from(all('.comp-list li', report), { opacity: 0, y: 10, duration: 0.8, ease: EASE, stagger: 0.1 }, 0.45)
-    .from(all('.comp-bar i', report), { scaleX: 0, duration: 1.2, ease: EASE, stagger: 0.12 }, 0.6)
-    .from(all('.report__cols li', report), { opacity: 0, y: 8, duration: 0.7, ease: EASE, stagger: 0.07 }, 0.95)
-    .from(all('.report__transcript p', report), { opacity: 0, y: 10, duration: 0.8, ease: EASE, stagger: 0.45 }, 1.3)
 
-  const restoreScore = () => {
-    if (score) score.textContent = String(finalScore)
-  }
-  if (!pointerFine) return restoreScore
-
-  // Once built, the card answers the pointer with a slight lean.
-  let settled = false
-  build.eventCallback('onComplete', () => {
-    settled = true
-  })
-  const rotateX = gsap.quickTo(report, 'rotationX', { duration: 0.9, ease: 'power3' })
-  const rotateY = gsap.quickTo(report, 'rotationY', { duration: 0.9, ease: 'power3' })
-  const onMove = (event: PointerEvent) => {
-    if (!settled) return
-    const box = report.getBoundingClientRect()
-    rotateY(((event.clientX - box.left) / box.width - 0.5) * 5)
-    rotateX(-((event.clientY - box.top) / box.height - 0.5) * 4)
-  }
-  const onLeave = () => {
-    if (!settled) return
-    rotateX(0)
-    rotateY(0)
-  }
-  report.addEventListener('pointermove', onMove)
-  report.addEventListener('pointerleave', onLeave)
   return () => {
-    report.removeEventListener('pointermove', onMove)
-    report.removeEventListener('pointerleave', onLeave)
-    restoreScore()
+    if (score) score.textContent = String(finalScore)
   }
 }
 
@@ -205,45 +183,50 @@ function jobs(): Cleanup {
   const originals = pills.map((pill) => pill.textContent ?? '')
 
   if (stack && cards.length) {
-    gsap.from(stack, { opacity: 0, y: 40, duration: 1, ease: EASE, scrollTrigger: onEnter(stack, 'top 92%') })
-    cards.forEach((card, index) => gsap.set(card, { zIndex: cards.length - index }))
+    // Roles arrive one after another, like matches landing in a feed. Only opacity
+    // and translate move (no scroll scrub, no scale or rotation on text), and each
+    // card drops its inline styles once it lands so hover stays plain CSS.
+    const settle = 'transform,opacity'
+    const deal = gsap.timeline({
+      defaults: { ease: 'power3.out', clearProps: settle },
+      scrollTrigger: onEnter(stack, 'top 85%'),
+    })
+    cards.forEach((card, index) => {
+      const at = index * 0.14
+      deal
+        .from(card, { opacity: 0, y: 28, duration: 0.8 }, at)
+        .from(all('.job-card__tags .pill', card), { opacity: 0, y: 6, duration: 0.5, stagger: 0.05 }, at + 0.2)
+        .from(all('.job-card__foot > *', card), { opacity: 0, y: 6, duration: 0.5, stagger: 0.08 }, at + 0.3)
+    })
 
-    // The roles start as one deck and deal out into the list as you scroll.
-    gsap.fromTo(
-      cards,
-      {
-        y: (index: number) => cards[0].offsetTop - cards[index].offsetTop + index * 16,
-        scale: (index: number) => 1 - index * 0.05,
-        rotation: (index: number) => (index === 0 ? 0 : index % 2 ? -1.6 : 1.4),
-      },
-      {
-        y: 0,
-        scale: 1,
-        rotation: 0,
-        ease: 'none',
-        scrollTrigger: { trigger: stack, start: 'top 82%', end: 'top 32%', scrub: 0.8, invalidateOnRefresh: true },
-      },
-    )
-
-    const count = gsap.timeline({ scrollTrigger: onEnter(stack, 'top 78%') })
     pills.forEach((pill, index) => {
       const text = originals[index]
       const target = parseInt(text, 10)
       if (Number.isNaN(target)) return
       const suffix = text.replace(/^\d+/, '')
+      // Hold the final width so the row does not reflow as the digits change.
+      pill.style.minWidth = `${pill.offsetWidth}px`
+      pill.style.justifyContent = 'center'
       const counter = { value: 0 }
+      let shown = 0
       pill.textContent = `0${suffix}`
-      count.to(
+      deal.to(
         counter,
         {
           value: target,
-          duration: 1.3,
-          ease: 'power3.out',
+          duration: 1.1,
+          ease: 'power2.out',
+          clearProps: '',
           onUpdate: () => {
-            pill.textContent = `${Math.round(counter.value)}${suffix}`
+            const next = Math.round(counter.value)
+            if (next !== shown) pill.textContent = `${(shown = next)}${suffix}`
+          },
+          onComplete: () => {
+            pill.style.minWidth = ''
+            pill.style.justifyContent = ''
           },
         },
-        index * 0.12,
+        index * 0.14 + 0.3,
       )
     })
   }
@@ -280,6 +263,8 @@ function jobs(): Cleanup {
   return () =>
     pills.forEach((pill, index) => {
       pill.textContent = originals[index]
+      pill.style.minWidth = ''
+      pill.style.justifyContent = ''
     })
 }
 
@@ -495,7 +480,7 @@ export default function MotionDirector() {
           headings(),
           hero(fine),
           proof(),
-          interviews(fine),
+          interviews(),
           jobs(),
           toolkit(),
           journey(desktop),

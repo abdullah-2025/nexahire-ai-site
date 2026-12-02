@@ -29,14 +29,17 @@ export default function HeroStage() {
     syncMotion()
     query.addEventListener('change', syncMotion)
 
-    // Shader compilation can block the main thread, so the scene mounts once the
-    // headline has mostly unfolded; the mark then finishes the sentence.
+    // Start fetching three.js now, so the download overlaps the short wait below.
+    void import('./HeroScene')
+
+    // Shader compilation can block the main thread, so the scene mounts just after
+    // the headline starts to unfold; the mark then finishes the sentence.
     let idle: number | undefined
     const start = () => setEnabled(true)
     const timer = window.setTimeout(() => {
-      if (window.requestIdleCallback) idle = window.requestIdleCallback(start, { timeout: 600 })
+      if (window.requestIdleCallback) idle = window.requestIdleCallback(start, { timeout: 250 })
       else start()
-    }, query.matches ? 0 : 1100)
+    }, query.matches ? 0 : 450)
 
     return () => {
       query.removeEventListener('change', syncMotion)

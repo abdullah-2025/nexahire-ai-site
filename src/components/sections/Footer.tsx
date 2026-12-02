@@ -9,7 +9,7 @@ const columns = [
     links: [
       { href: '/#interviews', label: 'Mock interviews' },
       { href: '/#jobs', label: 'Jobs' },
-      { href: '/#toolkit', label: 'Toolkit' },
+      // { href: '/#toolkit', label: 'Toolkit' }, // hidden with the Toolkit section
       { href: '/#pricing', label: 'Pricing' },
     ],
   },
@@ -40,8 +40,8 @@ export default function Footer() {
               <BrandLogo variant="light" />
             </Link>
             <p>
-              AI-powered job &amp; interview platform for Pakistan&apos;s university
-              students and fresh graduates.
+              AI-powered job &amp; interview platform for job seekers in Pakistan,
+              from fresh graduates to experienced professionals.
             </p>
           </div>
           <div className="foot__cols">

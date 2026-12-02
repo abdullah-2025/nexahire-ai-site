@@ -8,7 +8,7 @@ import { authLinks } from '@/data/auth-links'
 const links = [
   { href: '#interviews', label: 'Interviews' },
   { href: '#jobs', label: 'Jobs' },
-  { href: '#toolkit', label: 'Toolkit' },
+  // { href: '#toolkit', label: 'Toolkit' }, // hidden with the Toolkit section
   { href: '#how-it-works', label: 'How it works' },
   { href: '#pricing', label: 'Pricing' },
   { href: '#faq', label: 'FAQ' },

@@ -271,19 +271,46 @@
   gap: 12px;
 }
 
-/* Hover lifts use `translate`, which composes with GSAP's scroll transforms. */
+/* Hover lifts use `translate`, which composes with GSAP's entrance transforms.
+   The lifted shadow sits on a pseudo-element and fades by opacity, so hovering
+   never repaints the shadow itself. */
 .job-card {
+  position: relative;
   padding: 18px 20px;
   transition:
-    border-color 0.2s,
-    translate 0.35s var(--ease-out),
-    box-shadow 0.35s var(--ease-out);
+    border-color 0.25s var(--ease-out),
+    translate 0.4s var(--ease-out);
+}
+
+.job-card::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: var(--shadow-card);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease-out);
 }
 
 .job-card:hover {
   border-color: var(--taupe-300);
-  box-shadow: var(--shadow-card);
-  translate: 0 -3px;
+  translate: 0 -4px;
+}
+
+.job-card:hover::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .job-card,
+  .job-card::after {
+    transition: none;
+  }
+
+  .job-card:hover {
+    translate: none;
+  }
 }
 
 .job-card__top {
