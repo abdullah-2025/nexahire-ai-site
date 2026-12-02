@@ -3,7 +3,7 @@ export const faqs = [
   {
     question: 'Who is NexaHire for?',
     answer:
-      "University students and fresh graduates in Pakistan who are preparing for their first roles and want interview practice, a strong CV and relevant openings in one place.",
+      'Anyone in Pakistan who is looking for a job and wants to prepare for interviews, from students and fresh graduates to experienced professionals. You get interview practice, a strong CV and relevant openings in one place.',
   },
   {
     question: 'How do the AI mock interviews work?',
